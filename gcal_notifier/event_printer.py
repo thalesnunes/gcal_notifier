@@ -131,9 +131,13 @@ class SimpleGCalendarPrinter:
             events (List[Dict[str, Any]]): List of events
         """
         for event in events:
-            duration = event["end"] - event["start"] - timedelta(seconds=1)
-            for to_add in range(duration.days + 1):
-                event_date = event["start"].date() + timedelta(days=to_add)
+            if event["end"] <= event["start"]:
+                continue
+            first_day = event["start"].date()
+            # Exclude the end date when the event ends exactly at midnight.
+            last_day = (event["end"] - datetime.resolution).date()
+            for to_add in range((last_day - first_day).days + 1):
+                event_date = first_day + timedelta(days=to_add)
                 if event_date in self.agenda:
                     self.agenda[event_date].append(event)
 
